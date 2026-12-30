@@ -1,0 +1,66 @@
+name: Test and publish
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+      - name: Try the image
+        run: |
+          docker build -t bridge:test .
+          docker image inspect bridge:test --format 'Image size: {{.Size}} bytes'
+          mkdir -p /tmp/t/config /tmp/t/books && sudo chown 99:100 /tmp/t/config /tmp/t/books
+          docker run -d --name bridge --read-only --cap-drop ALL -p 9797:9797 -v /tmp/t/config:/config -v /tmp/t/books:/downloads/soulseek-requests \
+            -e SLSKD_URL=http://127.0.0.1:1 -e SLSKD_API_KEY=ci-only-not-a-secret -e TORZNAB_API_KEY=ci-only-not-a-secret -e QBIT_PASSWORD=ci-only-not-a-secret bridge:test
+          sleep 3
+          docker exec bridge /bridge healthcheck
+          curl -fsS 'http://127.0.0.1:9797/api?t=caps&apikey=ci-only-not-a-secret' | grep -q '<caps>'
+          test "$(docker inspect -f '{{.Config.User}}' bridge)" = "99:100"
+          docker logs bridge
+
+  publish:
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          push: true
+          platforms: linux/amd64,linux/arm64
+          provenance: false
+          build-args: VERSION=${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
+          tags: ghcr.io/sireteanu/bookorbit-slskd-bridge:${{ github.ref_type == 'tag' && github.ref_name || 'latest' }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/sireteanu/bookorbit-slskd-bridge
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.licenses=MIT

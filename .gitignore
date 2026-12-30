@@ -1,0 +1,4 @@
+/bookorbit-slskd-bridge
+.env
+*.env
+/config/

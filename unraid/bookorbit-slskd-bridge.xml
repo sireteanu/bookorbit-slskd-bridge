@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>bookorbit-slskd-bridge</Name>
+  <Repository>ghcr.io/sireteanu/bookorbit-slskd-bridge:latest</Repository>
+  <Registry>https://github.com/sireteanu/bookorbit-slskd-bridge/pkgs/container/bookorbit-slskd-bridge</Registry>
+  <Network>bridge</Network>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/sireteanu/bookorbit-slskd-bridge/issues</Support>
+  <Project>https://github.com/sireteanu/bookorbit-slskd-bridge</Project>
+  <Overview>Lets BookOrbit search and download ebooks and audiobooks from Soulseek through slskd. For the home network only.</Overview>
+  <Category>Downloaders: MediaApp:Books</Category>
+  <WebUI>http://[IP]:[PORT:9797]/</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/sireteanu/bookorbit-slskd-bridge/main/unraid/bookorbit-slskd-bridge.xml</TemplateURL>
+  <ExtraParams>--read-only --cap-drop=ALL --security-opt=no-new-privileges</ExtraParams>
+  <Config Name="Port" Target="9797" Default="9797" Mode="tcp" Description="Used by BookOrbit and the status page." Type="Port" Display="always" Required="true" Mask="false">9797</Config>
+  <Config Name="Download folder" Target="/downloads/soulseek-requests" Default="/mnt/user/downloads/soulseek-requests" Mode="rw" Description="Must not be BookOrbit's Library Dock folder. slskd and BookOrbit need this folder too; see the README." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/downloads/soulseek-requests</Config>
+  <Config Name="Appdata" Target="/config" Default="/mnt/user/appdata/bookorbit-slskd-bridge" Mode="rw" Description="Remembers downloads across restarts." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/bookorbit-slskd-bridge</Config>
+  <Config Name="slskd address" Target="SLSKD_URL" Default="" Mode="" Description="For example http://192.168.1.6:5030" Type="Variable" Display="always" Required="true" Mask="false"></Config>
+  <Config Name="slskd API key" Target="SLSKD_API_KEY" Default="" Mode="" Description="The key you set in slskd, without the role= part." Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="Torznab API key" Target="TORZNAB_API_KEY" Default="" Mode="" Description="Make one up (12 characters or more). BookOrbit's indexer uses it." Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="Client user name" Target="QBIT_USERNAME" Default="bookorbit" Mode="" Description="BookOrbit's download client uses this, and so does the status page." Type="Variable" Display="always" Required="true" Mask="false">bookorbit</Config>
+  <Config Name="Client password" Target="QBIT_PASSWORD" Default="" Mode="" Description="Make one up (12 characters or more)." Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="Folder inside slskd" Target="SLSKD_SUBDIR" Default="bookorbit-requests" Mode="" Description="Where the download folder appears inside slskd's own downloads folder." Type="Variable" Display="advanced" Required="true" Mask="false">bookorbit-requests</Config>
+  <Config Name="Queue wait (minutes)" Target="QUEUE_STALL_MINUTES" Default="240" Mode="" Description="With no progress for this long, a second user is asked too. BookOrbit gives up after 720." Type="Variable" Display="advanced" Required="false" Mask="false">240</Config>
+  <Config Name="Silent transfer (minutes)" Target="TRANSFER_STALL_MINUTES" Default="15" Mode="" Description="A transfer that sends nothing for this long is restarted." Type="Variable" Display="advanced" Required="false" Mask="false">15</Config>
+  <Config Name="Try other users" Target="RETRY_OTHER_USERS" Default="true" Mode="" Description="true or false" Type="Variable" Display="advanced" Required="false" Mask="false">true</Config>
+  <Config Name="Users per book" Target="MAX_USERS_PER_BOOK" Default="3" Mode="" Description="How many users to try for one book." Type="Variable" Display="advanced" Required="false" Mask="false">3</Config>
+  <Config Name="Keep files (days)" Target="KEEP_DAYS" Default="14" Mode="" Description="Downloaded files are deleted after this many days, whether or not BookOrbit imported them. 0 keeps them forever." Type="Variable" Display="advanced" Required="false" Mask="false">14</Config>
+  <Config Name="Search time (seconds)" Target="SEARCH_SECONDS" Default="15" Mode="" Description="BookOrbit stops waiting after 20." Type="Variable" Display="advanced" Required="false" Mask="false">15</Config>
+</Container>
